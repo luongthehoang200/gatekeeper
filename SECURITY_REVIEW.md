@@ -35,3 +35,10 @@ Status: **open → fixed / accepted / false positive**.
 - [x] Token algorithm pinned; `aud`, `iss`, `exp`, `typ` checked
 - [x] Unknown request fields rejected
 - [x] Container runs as non-root with a read-only filesystem and no capabilities
+
+## CI run 1 (GitHub Actions)
+
+| ID | Source | Location | Finding | Triage | Status |
+|---|---|---|---|---|---|
+| F-8 | gitleaks (generic-api-key) | `tests/test_authentication.py:104` | String looks like a credential | `"a-wrong-guess-123"` is a fake password the test uses to prove passwords never reach the logs. Marked `gitleaks:allow` inline and fingerprinted in `.gitleaksignore` with a reason, so the scanner stays on for real leaks. | False positive |
+| F-9 | GitHub Actions | `.github/workflows/security.yml` | Actions running on deprecated Node.js 20 | Bumped `actions/checkout` to v5 and `actions/setup-python` to v6. The gitleaks and ZAP actions still warn until their maintainers update. | Fixed |

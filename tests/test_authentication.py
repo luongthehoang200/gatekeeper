@@ -101,7 +101,7 @@ def test_stolen_access_token_from_other_device_is_rejected_and_session_revoked(h
 
 def test_passwords_never_written_to_audit_or_signins(h):
     h.login("alice")
-    h.raw_login("bob", password="a-wrong-guess-123")
+    h.raw_login("bob", password="a-wrong-guess-123")  # gitleaks:allow - fake password for a logging test
     dump = " ".join(str(dict(r)) for r in h.db.all("SELECT * FROM audit"))
     dump += " ".join(str(dict(r)) for r in h.db.all("SELECT * FROM signins"))
     assert "alice-Blue-Falcon-42" not in dump and "a-wrong-guess-123" not in dump
