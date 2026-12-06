@@ -1,0 +1,42 @@
+# Authorization policy: RBAC (roles -> grants) with ABAC conditions (`where`).
+#
+# A request is allowed only if:
+#   1. the action is in the token's scopes (what this token may do), AND
+#   2. some grant for the user's role covers the action, the resource condition holds,
+#      every field being written is listed, and MFA was used if the grant requires it.
+# Anything else is denied (deny by default).
+#
+# `where` conditions:
+#   self          - the record belongs to the caller
+#   direct_report - the record's owner reports to the caller
+#   any           - no resource restriction
+
+roles:
+  employee:
+    grants:
+      - { action: "records:read",  where: self }
+      - { action: "records:write", where: self, fields: [notes] }
+
+  manager:
+    inherits: [employee]
+    grants:
+      - { action: "records:read",  where: direct_report }
+
+  hr:
+    grants:
+      - { action: "records:read",   where: any }
+      - { action: "records:write",  where: any, fields: [notes, title, salary] }
+      - { action: "records:delete", where: any, require_mfa: true }
+
+  # Separation of duties: admins run the platform but can't read HR data.
+  admin:
+    grants:
+      - { action: "audit:read",      where: any }
+      - { action: "sessions:revoke", where: any, require_mfa: true }
+
+# Registered AI agents and the most they may ever be delegated.
+# The token an agent gets = requested scopes ∩ the user's scopes ∩ allowed_scopes.
+agents:
+  hr-assistant:
+    description: Answers questions about HR records. Read-only by design.
+    allowed_scopes: ["records:read"]

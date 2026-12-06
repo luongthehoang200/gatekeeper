@@ -1,0 +1,30 @@
+# Conditional Access policies.
+# All matching policies apply; the most restrictive action wins (block > require_mfa > allow).
+# Subject fields available: risk_level, role, country, signals (list of risk reasons).
+
+default_action: block   # deny by default: a sign-in no policy covers is refused
+
+policies:
+  - name: low-risk-allow
+    when: { risk_level: [low] }
+    action: allow
+
+  - name: medium-risk-step-up
+    when: { risk_level: [medium] }
+    action: require_mfa
+
+  - name: high-risk-block
+    when: { risk_level: [high] }
+    action: block
+
+  - name: privileged-roles-always-mfa
+    when: { role: [hr, admin] }
+    action: require_mfa
+
+  - name: leaked-credential-step-up
+    when: { signals: [leaked_credential] }
+    action: require_mfa
+
+  - name: anonymizers-blocked
+    when: { signals: [anonymous_ip] }
+    action: block

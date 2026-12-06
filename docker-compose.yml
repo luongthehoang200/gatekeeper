@@ -1,0 +1,14 @@
+services:
+  gatekeeper:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]   # bind to localhost only
+    read_only: true                    # immutable container filesystem
+    tmpfs: [/tmp]
+    volumes: [gk-data:/data]
+    cap_drop: [ALL]                    # no Linux capabilities needed
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      GK_ENV: prod
+      GK_TRUST_PROXY: "0"
+volumes:
+  gk-data:
